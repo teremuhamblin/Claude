@@ -38,7 +38,7 @@ Décrivez un processus en une phrase floue et obtenez une automatisation **dépl
 | 5 | **Construire** | Tâches TypeScript selon les conventions du projet |
 | 6 | **Configurer** | Variables d'environnement : `.env` local **et** dashboard |
 | 7 | **Tester** | `npx trigger.dev@4.4.0 dev` et run de test |
-| 8 | **Déployer** | `mcp__trigger__deploy` vers la production |
+| 8 | **Déployer** | `mcp__trigger__deploy` ou GitHub Actions |
 | 9 | **Vérifier** | Logs de bout en bout, cron enregistré, run réussi |
 
 ## 🧱 Stack technique
@@ -54,19 +54,22 @@ Décrivez un processus en une phrase floue et obtenez une automatisation **dépl
 
 ```text
 .
-├── CLAUDE.md                  # Instructions principales chargées par Claude Code
-├── .mcp.json                  # Serveur MCP Trigger.dev
+├── CLAUDE.md                    # Instructions principales chargées par Claude Code
+├── .mcp.json                    # Serveur MCP Trigger.dev
+├── .github/workflows/
+│   └── deploy.yml               # Déploiement mixte (OIDC par défaut, clé API en option)
 ├── README.md
 ├── LICENSE
-├── docs/                      # Documentation pour les humains
+├── docs/                        # Documentation pour les humains
 ├── references/
-│   ├── trigger-ref.md         # Référence API Trigger.dev
+│   ├── trigger-ref.md           # Référence API Trigger.dev
 │   └── sops/
-│       └── config-assistant.md  # Prompt d'initialisation de l'assistant
+│       ├── config-assistant.md  # Prompt d'initialisation de l'assistant
+│       └── deploy.md            # Procédure de déploiement complète
 └── src/trigger/{automation-name}/
-    ├── {task-name}.ts         # Automatisation simple : un seul fichier
-    ├── {check-task}.ts        # Phase de détection / polling
-    └── {process-task}.ts      # Phase de traitement lourd (API, LLM, sortie)
+    ├── {task-name}.ts           # Automatisation simple : un seul fichier
+    ├── {check-task}.ts          # Phase de détection / polling
+    └── {process-task}.ts        # Phase de traitement lourd (API, LLM, sortie)
 ```
 
 > 💡 **Motif orchestrateur + processeur** : une tâche détecte, l'autre traite. Détails dans [`references/trigger-ref.md`](./references/trigger-ref.md).
@@ -117,6 +120,7 @@ if (!apiKey) throw new Error("MY_API_KEY is not set");
 
 - **Avant chaque déploiement** : toutes les variables ajoutées au [dashboard Trigger.dev](https://cloud.trigger.dev), en staging **et** en prod. *Cause n°1 des échecs en production.*
 - **Dépôt public** : `CLAUDE.local.md`, `.env` et les données personnelles restent hors de git.
+- **CI sans clé stockée** : le déploiement utilise OIDC par défaut, donc aucun token n'est enregistré dans GitHub.
 
 ## ⚙️ Règles critiques Trigger.dev
 
@@ -142,7 +146,19 @@ if (!apiKey) throw new Error("MY_API_KEY is not set");
 
 ## 🚀 Déploiement
 
-> ⚠️ **Aucun push ni déploiement sans approbation explicite de l'utilisateur.** Attendre un « ship it » clair.
+> ⚠️ **Aucun push ni déploiement sans approbation explicite de l'utilisateur.** Attendre un « ship it » clair. Un push sur `main` déclenche le déploiement en production.
+
+Le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) est mixte :
+
+| Déclencheur | Authentification | Usage |
+|---|---|---|
+| Push sur `main` | OIDC (Trusted publishing) | Cas normal, sans clé stockée |
+| Lancement manuel (Actions, Run workflow) | `oidc` ou `token` au choix | Secours avec `TRIGGER_ACCESS_TOKEN` |
+
+**Prérequis :**
+
+- **OIDC** : activer Trusted publishing dans Trigger.dev (Security, Trusted publishing) pour ce dépôt et la production.
+- **Clé API** (mode `token` uniquement) : créer le secret GitHub `TRIGGER_ACCESS_TOKEN`.
 
 **Checklist pré-déploiement :**
 
@@ -150,10 +166,11 @@ if (!apiKey) throw new Error("MY_API_KEY is not set");
 - [ ] Au moins un run local réussi
 - [ ] `.env` présent dans `.gitignore`
 - [ ] Utilisateur ayant confirmé le bon fonctionnement
-
-**Process** : push sur `main`, puis auto-déploiement via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+- [ ] OIDC configuré (ou secret `TRIGGER_ACCESS_TOKEN` en mode `token`)
 
 **Post-déploiement** : `mcp__trigger__list_runs` ✅ · onglet Schedules ✅ · trigger manuel de test ✅
+
+Procédure détaillée avec le code du workflow : [`references/sops/deploy.md`](./references/sops/deploy.md).
 
 ## 🛠️ Dépannage
 
@@ -163,6 +180,7 @@ if (!apiKey) throw new Error("MY_API_KEY is not set");
 | Erreur d'import | Extension `.js` manquante | `"./process-video.js"` |
 | Auth API échouée | Clé expirée / mauvais header | Vérifier le format et le nom d'en-tête |
 | Serveur MCP absent | Fichier nommé `mcp.json` ou mal placé | Renommer en `.mcp.json` à la racine, puis `/mcp` |
+| Déploiement CI refusé | OIDC non configuré, secret absent ou `id-token: write` manquant | Voir [`deploy.md`](./references/sops/deploy.md) |
 
 **Diagnostic** : `mcp__trigger__get_run_details`, correction, retest local, redéploiement.
 
@@ -170,6 +188,7 @@ if (!apiKey) throw new Error("MY_API_KEY is not set");
 
 - 📖 [Documentation Trigger.dev](https://trigger.dev/docs)
 - 🧩 [Référence API complète](./references/trigger-ref.md) : tâches, schedules, waits, batch, debounce, Zod
+- 🚀 [Procédure de déploiement](./references/sops/deploy.md)
 - 🧭 [Prompt d'initialisation](./references/sops/config-assistant.md)
 - 💬 [Discord Trigger.dev](https://trigger.dev/discord)
 
