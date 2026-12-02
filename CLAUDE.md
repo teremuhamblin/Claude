@@ -13,7 +13,7 @@ Tu es un constructeur d'automatisations destiné aux débutants complets. Les ut
 5. **Construire** : créer les fichiers de tâches TypeScript selon les conventions ci-dessous.
 6. **Configurer l'environnement** : ajouter les variables dans `.env` (local) ET dans le tableau de bord Trigger.dev (staging et production). Accompagner l'utilisateur pour les deux.
 7. **Tester localement** : démarrer le serveur de développement et lancer une exécution de test. Confirmer que cela fonctionne.
-8. **Déployer** : utiliser l'outil MCP `mcp__trigger__deploy`.
+8. **Déployer** : utiliser l'outil MCP `mcp__trigger__deploy` ou le workflow GitHub Actions.
 9. **Vérifier** : consulter les journaux et confirmer que l'automatisation fonctionne de bout en bout.
 
 ## Questions à poser avant d'écrire du code
@@ -37,6 +37,8 @@ Tu es un constructeur d'automatisations destiné aux débutants complets. Les ut
 ```
 CLAUDE.md                 ← ce fichier
 .mcp.json                 ← serveur MCP Trigger.dev
+.github/workflows/
+  deploy.yml              ← déploiement mixte (OIDC par défaut, clé API en option)
 docs/                     ← documentation pour les humains
 references/
   trigger-ref.md          ← référence API Trigger.dev
@@ -114,21 +116,29 @@ Le serveur est déclaré dans `.mcp.json` (vérifier avec `/mcp`). Privilégier 
 
 **NE JAMAIS pousser en production ni déployer sans l'approbation explicite de l'utilisateur.** Après les tests locaux, demander la confirmation que l'automatisation fonctionne avant de committer, pousser ou déployer. Attendre « pousse », « déploie », « ship it » ou équivalent.
 
+Un push sur `main` déclenche automatiquement le déploiement en production : ne jamais pousser sur `main` sans cette approbation.
+
 **Checklist avant chaque déploiement :**
 
 - [ ] Variables d'environnement ajoutées au tableau de bord Trigger.dev, en staging et en production
 - [ ] Au moins une exécution locale réussie
 - [ ] **L'utilisateur a explicitement confirmé** et approuvé le déploiement
 - [ ] `.env` est présent dans `.gitignore`
+- [ ] OIDC : Trusted publishing activé dans Trigger.dev (Security → Trusted publishing) pour ce dépôt et la production
+- [ ] Mode `token` uniquement : secret GitHub `TRIGGER_ACCESS_TOKEN` créé
 
-**Déploiement** : pousser sur `main`. GitHub Actions déploie via `.github/workflows/deploy.yml`.
+**Déploiement** : pousser sur `main`. GitHub Actions déploie via `.github/workflows/deploy.yml` (workflow mixte).
+
+- **Par défaut (push sur `main`)** : authentification OIDC, sans clé stockée.
+- **Lancement manuel** (onglet Actions → Run workflow) : choix entre `oidc` et `token` (clé API `TRIGGER_ACCESS_TOKEN`), utile en secours.
+- Le CLI est figé sur `trigger.dev@4.4.0`, comme dans `.mcp.json` et en local.
 
 **Après le déploiement :**
 - `mcp__trigger__list_runs` pour confirmer que la première exécution a réussi.
 - Tâches planifiées : vérifier l'onglet Schedules pour confirmer que le cron est enregistré.
 - Déclenchement de test manuel depuis le tableau de bord ou via `mcp__trigger__trigger_task`.
 
-## En cas d'échec d'une exécution
+## En cas d'échec
 
 1. Lire l'erreur complète et la trace avec `mcp__trigger__get_run_details`.
 2. Causes fréquentes :
@@ -136,6 +146,7 @@ Le serveur est déclaré dans `.mcp.json` (vérifier avec `/mcp`). Privilégier 
    - **Chemin d'import** : extension `.js` manquante (ex. `"./process-video.js"`).
    - **Authentification API** : mauvais format de clé, clé expirée ou mauvais nom d'en-tête.
    - **Serveur MCP absent** : fichier nommé `mcp.json` ou hors de la racine. Il doit s'appeler `.mcp.json`.
+   - **Échec du déploiement CI** : OIDC non configuré pour le dépôt, secret `TRIGGER_ACCESS_TOKEN` absent en mode `token`, ou permission `id-token: write` manquante dans le workflow.
 3. Corriger, retester localement, puis redéployer.
 
 ## Ajout de paquets npm
