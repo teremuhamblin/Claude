@@ -142,7 +142,6 @@ if (!apiKey) throw new Error("MY_API_KEY is not set");
 **Construit avec ⚡ par Claude Workflow Builder**
 
 </div>
-```
 
 <!--
 ## Ce qui rend cette version efficace
