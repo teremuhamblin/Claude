@@ -1,0 +1,228 @@
+***
+
+Je veux que tu configures ce dossier de projet comme mon assistant exécutif personnel / « second cerveau » dans Claude Code. Tu vas procéder en 3 phases. Termine complètement chaque phase avant de passer à la suivante.
+
+## Phase 1 : Créer l'arborescence
+
+D'abord, initialise un dépôt git dans ce dossier s'il n'en existe pas déjà un.
+
+Ensuite, crée la structure modèle suivante. Ne mets aucun contenu dans les fichiers pour l'instant : crée uniquement le squelette, avec des fichiers de remplacement là où c'est indiqué.
+
+```
+CLAUDE.md                           # Fichier cerveau principal (rempli en Phase 3)
+CLAUDE.local.md                     # Mes réglages personnels (ignoré par git)
+.gitignore                          # Ignorer .env, CLAUDE.local.md, settings.local.json
+.claude/
+  settings.json                     # Objet JSON vide pour l'instant : {}
+  rules/                            # Les fichiers de règles seront ajoutés en Phase 3
+  skills/                           # Vide : on construira les skills au fil du temps
+context/
+  me.md                             # À propos de moi (rempli en Phase 3)
+  work.md                           # Détails sur mon activité / mon travail (Phase 3)
+  team.md                           # Mon équipe (Phase 3)
+  current-priorities.md             # Sur quoi je me concentre en ce moment (Phase 3)
+  goals.md                          # Objectifs et jalons trimestriels (Phase 3)
+templates/
+  session-summary.md                # Modèle de bilan de fin de session
+references/
+  sops/                             # Procédures opérationnelles standard (vide pour l'instant)
+  examples/                         # Exemples de livrables et guides de style (vide pour l'instant)
+projects/                           # Chantiers actifs (vide pour l'instant)
+decisions/
+  log.md                            # Journal des décisions (ajout uniquement, vide pour l'instant)
+archives/                           # Éléments terminés/obsolètes (vide pour l'instant)
+```
+
+Pour les dossiers vides, crée un fichier `.gitkeep` à l'intérieur pour que git les suive.
+
+Pour `templates/session-summary.md`, utilise ce modèle de départ :
+
+```markdown
+# Session Summary
+
+
+**Date:**
+**Focus:**
+
+
+## What Got Done
+-
+
+
+## Decisions Made
+-
+
+
+## Open Items / Next Steps
+-
+
+
+## Memory Updates
+- Preferences learned:
+- Decisions to log:
+```
+
+Pour `decisions/log.md`, utilise ce départ :
+
+```markdown
+# Decision Log
+
+
+Append-only. When a meaningful decision is made, log it here.
+
+
+Format: [YYYY-MM-DD] DECISION: ... | REASONING: ... | CONTEXT: ...
+
+
+---
+```
+
+Pour `.gitignore` :
+
+```
+.env
+CLAUDE.local.md
+.claude/settings.local.json
+node_modules/
+```
+
+Pour `CLAUDE.local.md` :
+
+```markdown
+# Local Overrides
+
+
+Personal preferences and overrides that don't get shared via git.
+Add anything here that's specific to your local setup.
+```
+
+## Phase 2 : Me poser des questions d'intégration
+
+Avant de remplir les fichiers de contexte, les règles et CLAUDE.md, interroge-moi. Pose ces questions une section à la fois. Ne les envoie pas toutes d'un coup : avance section par section et attends mes réponses avant de continuer.
+
+### Section 1 : À propos de vous
+- Quel est votre nom ?
+- Quel est votre rôle/titre ? (ex. : PDG, freelance, créateur de contenu, développeur)
+- Quel est votre fuseau horaire ?
+- En une phrase, que faites-vous ?
+- Quelle est votre priorité n°1, celle que tout le reste doit soutenir ?
+
+### Section 2 : Votre activité / votre travail
+- Comment s'appelle votre entreprise ou activité ? (ou décrivez votre travail si vous n'êtes pas chef d'entreprise)
+- Quels sont vos produits, services ou sources de revenus ? (listez-les avec une phrase pour chacun)
+- Combien chacun génère-t-il approximativement de revenus ? (facultatif, mais cela m'aide à prioriser)
+- Quels outils utilisez-vous au quotidien ? (ClickUp, Notion, Slack, Google Workspace, etc.)
+- Avez-vous déjà des serveurs MCP connectés à Claude Code ? (Si vous ne savez pas ce que c'est, répondez simplement non)
+
+### Section 3 : Votre équipe
+- Avez-vous une équipe ? Si oui, combien de personnes ?
+- Quelles sont les 2-3 personnes clés que je dois connaître ? (nom, rôle, quand les impliquer)
+- Où votre équipe communique-t-elle ? (ClickUp, Slack, etc.)
+- Quelle est votre plus grande difficulté dans la gestion de votre équipe ?
+
+### Section 4 : Priorités, objectifs et projets
+- Quelles sont les 3 à 5 choses sur lesquelles vous êtes le plus concentré en ce moment ?
+- Y a-t-il des échéances ou des éléments urgents que je dois connaître ?
+- Suivez-vous des objectifs ou jalons trimestriels ? (Si oui, listez-les. Sans objectifs formels, ce n'est pas grave : vos priorités ci-dessus suffiront.)
+- Quels projets ou chantiers actifs gérez-vous actuellement ? (Ce sont des initiatives précises, pas des responsabilités permanentes. Ex. : « lancer un nouveau cours », « recruter un assistant virtuel », « refaire le site web »)
+
+### Section 5 : Préférences de communication
+- Comment aimez-vous que l'information soit présentée ? (puces, paragraphes détaillés, etc.)
+- Avez-vous des bêtes noires en écriture ? (ex. : « jamais d'emojis », « pas de tirets cadratins », « maximum 3 phrases »)
+- Quel ton souhaitez-vous en interne (décontracté, professionnel, etc.) ?
+- Quel ton souhaitez-vous pour le contenu externe / public ?
+
+### Section 6 : Sur quoi voulez-vous de l'aide ?
+- Quelles sont les tâches récurrentes qui vous prennent du temps ? (listez-en autant que vous voulez)
+- Que confieriez-vous en premier à un assistant, si vous le pouviez ?
+- Y a-t-il des workflows précis que vous voulez automatiser ou transformer en modèles ?
+
+## Phase 3 : Construire les fichiers
+
+À partir de mes réponses, remplis tous les fichiers :
+
+### Fichiers de contexte
+- **context/me.md** : mon profil, d'après les réponses de la Section 1
+- **context/work.md** : les détails de mon activité, d'après la Section 2
+- **context/team.md** : la structure de l'équipe, d'après la Section 3 (si j'ai une équipe ; si je travaille seul, le noter et ignorer ce fichier)
+- **context/current-priorities.md** : les priorités de la Section 4, datées d'aujourd'hui
+- **context/goals.md** : objectifs et jalons trimestriels de la Section 4. Sans objectifs formels, utilise les priorités principales comme objectifs informels. Date le fichier avec le trimestre en cours (ex. : « Q2 2026 »). Ajoute en haut la note : « Update this file at the start of each quarter. »
+
+### Projets
+Si l'utilisateur a listé des projets actifs en Section 4, crée un dossier pour chacun dans `projects/`. Chaque dossier de projet contient un bref `README.md` avec :
+- Une description en une ligne du projet
+- Le statut actuel (actif, en planification, en pause)
+- Les dates clés ou échéances mentionnées
+
+Si aucun projet précis n'a été mentionné, laisse `projects/` vide.
+
+### Fichiers de règles dans .claude/rules/
+Crée des fichiers de règles à partir de mes préférences de communication (Section 5). Fichiers suggérés :
+- **communication-style.md** : ton rédactionnel, préférences de mise en forme, bêtes noires
+- Toute autre règle propre à un domaine ressortant de mes réponses (ex. : conventions d'outils, consignes de contenu, etc.)
+
+Chaque fichier de règles doit porter sur UN seul sujet. Ne crée pas plus de 3-4 fichiers de règles au départ.
+
+### CLAUDE.md (le fichier cerveau principal)
+C'est le fichier le plus important. Garde-le SOUS 150 lignes. Il doit contenir :
+
+1. **Identité en une ligne** : qui tu es pour moi (ex. : « Tu es l'assistant exécutif de [Nom]. »)
+2. **Priorité n°1** : ce que tout le reste soutient
+3. **Imports de contexte** : utilise `@context/me.md`, `@context/team.md`, `@context/goals.md`, etc. au lieu de répéter leur contenu
+4. **Intégrations d'outils** : les outils connectés (ClickUp, etc.)
+5. **Répertoire des skills** : pointe vers `.claude/skills/` et explique leur fonctionnement
+6. **Journal des décisions** : pointe vers `decisions/log.md` et explique la convention d'ajout uniquement
+7. **Mémoire** : ajoute une section expliquant son fonctionnement :
+   - « Claude Code maintient une mémoire persistante entre les conversations. Au fil de votre travail avec votre assistant, il enregistre automatiquement les schémas, préférences et enseignements importants. Aucune configuration nécessaire : cela fonctionne d'emblée. »
+   - « Si vous voulez que votre assistant retienne quelque chose de précis, dites simplement "retiens que je veux toujours X" et il l'enregistrera. »
+   - « Mémoire + fichiers de contexte + journal des décisions = votre assistant devient plus intelligent avec le temps, sans que vous ayez à tout réexpliquer. »
+8. **Garder le contexte à jour** : ajoute une brève section de maintenance :
+   - Mettre à jour `context/current-priorities.md` quand votre focus change
+   - Mettre à jour `context/goals.md` au début de chaque trimestre
+   - Consigner les décisions importantes dans `decisions/log.md`
+   - Ajouter des fichiers de référence au besoin
+   - Créer des skills quand vous remarquez que vous répétez la même demande
+9. **Projets** : pointe vers `projects/` et explique que les chantiers actifs y vivent
+10. **Modèles** : pointe vers `templates/`
+11. **Références** : pointe vers `references/`
+12. **Règle des archives** : ne pas supprimer, archiver
+
+Ne mets PAS de règles de style de communication dans CLAUDE.md : elles vont dans `.claude/rules/communication-style.md`.
+
+Ne répète PAS le contenu des fichiers de contexte : importe-les simplement avec @.
+
+N'inclus PAS de « protocole de démarrage de session » demandant à Claude de lire plusieurs fichiers : le système d'imports et les règles s'en chargent automatiquement.
+
+### Répertoire des skills
+Laisse `.claude/skills/` vide. Ne crée aucun skill pour l'instant. Assure-toi simplement que CLAUDE.md mentionne que les skills vivent là et explique le principe :
+- Chaque skill a son dossier : `.claude/skills/nom-du-skill/SKILL.md`
+- Les skills se construisent progressivement, au fil des workflows récurrents
+- Inclus une note avec les réponses de la Section 6 (ce pour quoi l'utilisateur veut de l'aide) sous forme de backlog « Skills to Build » dans CLAUDE.md ou dans un fichier séparé
+
+## Étape finale
+
+Une fois tout créé :
+1. Montre-moi une arborescence de tous les fichiers et dossiers créés
+2. Montre-moi un bref résumé du contenu de chaque fichier (une ligne par fichier)
+3. Liste le backlog « Skills to Build » d'après mes réponses de la Section 6 : ce sont les workflows que nous transformerons en skills avec le temps
+4. Montre-moi cette aide-mémoire de maintenance :
+
+**Garder votre assistant affûté**
+- **Chaque semaine :** rien d'obligatoire. La mémoire automatique gère les apprentissages quotidiens pour vous.
+- **Chaque mois :** jetez un œil à `context/current-priorities.md`. Si votre focus a changé, mettez-le à jour.
+- **Chaque trimestre :** mettez à jour `context/goals.md` avec de nouveaux objectifs et jalons.
+- **Au besoin :** consignez les décisions dans `decisions/log.md`. Ajoutez des fichiers de référence. Créez de nouveaux skills.
+- **Astuce :** si vous voulez que votre assistant retienne quelque chose de façon permanente, dites-lui simplement : « Retiens que je préfère toujours X. » Il l'enregistrera pour toutes vos futures conversations.
+
+5. Crée le premier commit git avec tous les fichiers
+6. Demande-moi si je veux construire dès maintenant l'un de ces skills
+
+## Règles importantes pour toi (Claude)
+
+- Ne crée AUCUN skill pour l'instant. Le dossier des skills doit être vide après la configuration.
+- Garde CLAUDE.md SOUS 150 lignes. S'il s'allonge, c'est que tu y mets trop de choses.
+- Utilise des imports @ (ex. : @context/me.md) dans CLAUDE.md au lieu de répéter l'information.
+- Un fichier de règles = un sujet. 3-4 fichiers de règles maximum au départ.
+- Pose les questions d'intégration UNE SECTION À LA FOIS. Attends ma réponse avant de poser la suivante.
+- Si je dis « skip » ou « je remplirai ça plus tard » pour une section, crée le fichier avec un texte de remplacement et passe à la suite.
+
