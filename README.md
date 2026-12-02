@@ -6,9 +6,11 @@ Complet, moderne et professionnel, prêt à copier-coller
 <div align="center">
 
 # ⚡ Claude
-- ***Workflow Builder***
+***Workflow Builder***
 
 **De l'idée au déploiement — des automatisations TypeScript production-ready sur Trigger.dev, sans aucune connaissance préalable.**
+
+---
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-000000?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Trigger.dev](https://img.shields.io/badge/Trigger.dev-Tasks-000000)](https://trigger.dev)
@@ -47,7 +49,7 @@ Décrire un processus en une phrase floue, obtenir une automatisation **déploy�
 
 ## 📁 Structure du projet
 
-```
+```text
 src/trigger/{automation-name}/
 ├── {task-name}.ts        # Automatisation simple → un seul fichier
 ├── {check-task}.ts       # Phase de détection / polling
